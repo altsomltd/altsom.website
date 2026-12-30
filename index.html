@@ -688,16 +688,16 @@ html[lang^=ar] body,html[lang^=ar] body *,html[lang^=ar] .hero h1{font-family:Am
 #v-home.trk>section#trk,#v-home.how>section.alt{display:block}
 </style>
 <script>(()=>{
-const T={en:['Services','More','Transactions','How we work','Track request','FAQ','Request a follow-up','Contact us','Home','Menu','Enter your request number to see where it is','Track','Submitted','Under review','Completed','Searching…','Your request is under review','Our follow-up is complete','No request found. Check the number and try again.'],
-ar:['الخدمات','المزيد','المعاملات','كيف نعمل','تتبع الطلب','الأسئلة الشائعة','اطلب متابعة','تواصل معنا','الرئيسية','القائمة','اكتب رقم طلبك لتعرف وين وصل','تتبّع','تم الإرسال','قيد المتابعة','مكتمل','جاري البحث…','طلبك قيد المراجعة','انتهت متابعة طلبك','ما لقينا طلب بهذا الرقم. تأكد من الرقم.'],
-so:['Adeegyada','Wax kale','Macaamilada','Sida aan u shaqeyno','La soco codsiga','Su\u2019aalaha','Codso la-socod','Nala soo xiriir','Bogga hore','Liiska','Geli lambarka codsigaaga','Raadi','La diray','Waa lala socdaa','Waa dhammaaday','Waa la raadinayaa…','Codsigaaga waa la eegayaa','La-socodka codsigaaga waa dhammaaday','Codsi lama helin. Hubi lambarka oo isku day mar kale.']};
+const T={en:['Services','More','Transactions','How we work','Track request','FAQ','Request a follow-up','Contact us','Home','Menu','Enter your request number to see where it is','Track','Submitted','Under review','Completed','Searching…','Your request is under review','Our follow-up is complete','No request found. Check the number and try again.',"At the authority", "Ready", "Your request was submitted to the issuing authority", "Ready. Contact us to collect it.", "Your request was rejected", "Reason: documents are missing", "Reason: details do not match the authority’s records", "Reason: the authority declined the request", "Contact us on WhatsApp for the reason"],
+ar:['الخدمات','المزيد','المعاملات','كيف نعمل','تتبع الطلب','الأسئلة الشائعة','اطلب متابعة','تواصل معنا','الرئيسية','القائمة','اكتب رقم طلبك لتعرف وين وصل','تتبّع','تم الإرسال','قيد المتابعة','مكتمل','جاري البحث…','طلبك قيد المراجعة','انتهت متابعة طلبك','ما لقينا طلب بهذا الرقم. تأكد من الرقم.',"عند الجهة", "جاهز", "تم تقديم طلبك للجهة المصدرة", "جاهز. تواصل معنا للاستلام.", "تم رفض طلبك", "السبب: مستندات ناقصة", "السبب: البيانات لا تطابق سجلات الجهة", "السبب: الجهة لم توافق على الطلب", "تواصل معنا واتساب لمعرفة السبب"],
+so:['Adeegyada','Wax kale','Macaamilada','Sida aan u shaqeyno','La soco codsiga','Su\u2019aalaha','Codso la-socod','Nala soo xiriir','Bogga hore','Liiska','Geli lambarka codsigaaga','Raadi','La diray','Waa lala socdaa','Waa dhammaaday','Waa la raadinayaa…','Codsigaaga waa la eegayaa','La-socodka codsigaaga waa dhammaaday','Codsi lama helin. Hubi lambarka oo isku day mar kale.',"Hay’adda", "Diyaar", "Codsigaaga waxaa loo gudbiyay hay’adda bixinaysa", "Waa diyaar. Nala soo xiriir si aad u qaadato.", "Codsigaaga waa la diiday", "Sababta: dukumeentiyo ayaa maqan", "Sababta: xogtu kuma habboona diiwaanka hay’adda", "Sababta: hay’addu ma oggolaan codsiga", "WhatsApp nagala soo xiriir si aad sababta u ogaato"]};
 const q=s=>document.querySelector(s),mk=(t,id)=>Object.assign(document.createElement(t),{id}),home=q('#v-home');
 const g=mk('div','ghome');q('#v-home .hero').after(g);
-const box=mk('section','trk');box.innerHTML='<h2></h2><p></p><form><input placeholder="ASL-001" aria-label="Request number"><button></button></form><ol><li><i>1</i><span></span></li><li><i>2</i><span></span></li><li><i>3</i><span></span></li></ol><output aria-live="polite"></output>';g.after(box);
+const box=mk('section','trk');box.innerHTML='<h2></h2><p></p><form><input placeholder="ASL-001" aria-label="Request number"><button></button></form><ol><li><i>1</i><span></span></li><li><i>2</i><span></span></li><li><i>3</i><span></span></li><li><i>4</i><span></span></li></ol><output aria-live="polite"></output>';g.after(box);
 const back=mk('a','gback');back.href='#home';q('main').prepend(back);
 const mb=mk('button','mb');mb.type='button';mb.innerHTML='<i></i><i></i><i></i>';q('header .nl').append(mb);
 const d=mk('div','drw');document.body.append(d);
-let tab=0,sel='',open=false,msg=0;
+let tab=0,sel='',open=false,msg=0,why=0;
 const x=()=>T[document.documentElement.lang.slice(0,2)]||T.en;
 const svc=()=>[...q('#service').options].filter(o=>o.value!=='').map(o=>['#service-'+SL[+o.value],o.textContent]);
 const links=a=>a.map(s=>`<a href="${s[0]}">${s[1]}</a>`).join('');
@@ -709,7 +709,7 @@ if(panel)tiles.splice(sel=='cert'?2:4,0,`<div id="gpanel">${panel}</div>`);
 g.innerHTML=`<div class="gp">${tiles.join('')}</div>`;
 home.classList.toggle('how',sel=='how');home.classList.toggle('trk',sel=='trk');
 back.textContent=t[8];mb.setAttribute('aria-label',t[9]);
-box.querySelector('h2').textContent=t[4];box.querySelector('p').textContent=t[10];box.querySelector('button').textContent=t[11];box.querySelectorAll('li span').forEach((s,i)=>s.textContent=t[12+i]);box.querySelector('output').textContent=msg?t[msg]:'';
+box.querySelector('h2').textContent=t[4];box.querySelector('p').textContent=t[10];box.querySelector('button').textContent=t[11];box.querySelectorAll('li span').forEach((s,i)=>s.textContent=t[[12,13,19,20][i]]);box.querySelector('output').textContent=msg?t[msg]+(why?' — '+t[why]:''):'';
 const it=(href,a)=>`<a class="it" href="${href}">${a}</a>`;
 d.innerHTML=`<div class="bd"></div><aside role="dialog" aria-label="${t[9]}"><div class="dh"><span>ALT SOM LTD</span><button type="button" class="x" aria-label="Close">✕</button></div>${it('#home',t[8])}<button type="button" class="it grp${open?' sel':''}" aria-expanded="${open}">${t[2]}</button><div class="sb" ${open?'':'hidden'}>${svc().map(s=>it(...s)).join('')}</div>${it('#how',t[3])}${it('#trk',t[4])}${it('#faq-home',t[5])}<div class="soc">${q('footer .soc').innerHTML}</div></aside>`}
 const shut=()=>{d.classList.remove('on');document.body.style.overflow=''};
@@ -725,8 +725,8 @@ else if(c('#drw .grp')){open=!open;const b=c('.grp');b.classList.toggle('sel',op
 else if(c('#drw a.it')){const a=c('a.it'),k={'#how':'how','#trk':'trk','#faq-home':'faq'}[a.getAttribute('href')];a.classList.add('sel');if(k){e.preventDefault();show(k)}setTimeout(shut,220)}
 else if(c('#drw .bd,#drw .x,#drw .soc'))shut()});
 box.querySelector('form').onsubmit=async e=>{e.preventDefault();const no=box.querySelector('input').value.trim().toUpperCase();if(!no)return;
-const steps=n=>box.querySelectorAll('li').forEach((l,i)=>l.classList.toggle('on',i<n));msg=15;steps(0);draw();
-try{const r=await fetch('/api/status?no='+encodeURIComponent(no));const s=(await r.json()).state;if(s==='approved'){steps(3);msg=17}else if(s==='review'){steps(2);msg=16}else msg=18}catch(err){msg=18}draw()};
+const steps=n=>box.querySelectorAll('li').forEach((l,i)=>l.classList.toggle('on',i<n));msg=15;why=0;steps(0);draw();
+try{const r=await fetch('/api/status?no='+encodeURIComponent(no));const j=await r.json(),s=j.state,M={review:[2,16],submitted:[3,21],ready:[4,22],done:[4,17],approved:[4,17],rejected:[0,23]}[s];if(M){steps(M[0]);msg=M[1];if(s==='rejected')why={docs:24,mismatch:25,refused:26}[j.reason]||27}else msg=18}catch(err){msg=18}draw()};
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});draw();
 })();</script><style id="gb-form">

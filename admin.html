@@ -18,7 +18,7 @@ figure{text-align:center;width:27mm}header figure img{width:25mm}figcaption{font
 <h2>Dukumeentiyada Lifaaqan · Attached Documents<span>المستندات المرفقة</span></h2><div class="g g3"><div class="c"><i></i><div><em><b>Aqoonsi</b> · ID</em><span>الهوية</span></div></div><div class="c"><i></i><div><em><b>Baasaboor</b> · Passport</em><span>جواز السفر</span></div></div><div class="c"><i></i><div><em><b>Kale</b> · Other</em><span>أخرى</span></div></div></div>
 <div class="dec"><p>Waxaan xaqiijinayaa in macluumaadka kore sax yahay, ALT SOM LTD-na waxaan u idmayaa inay codsigayga gudbiso oo la socoto. Hay’adda rasmiga ah oo keliya ayaa bixisa ama diidda.</p><p>I confirm the information above is correct and I authorize ALT SOM LTD to submit and follow up my request. Only the official authority issues or refuses it.</p><p>أقر بأن المعلومات أعلاه صحيحة، وأفوّض ALT SOM LTD بتقديم طلبي ومتابعته، والجهة الرسمية وحدها تصدر أو ترفض.</p></div>
 <div class="on">Waxaa lagu gudbiyay oo lagu oggolaaday online · Submitted and agreed online · <bdi>تم التقديم والموافقة إلكترونياً</bdi></div><div class="sg"><div><span class="cap">Shaabadda · Company Stamp · <bdi>الختم</bdi></span></div><div><span class="cap">Saxiixa Idman · Authorized Signature · <bdi>التوقيع المعتمد</bdi></span></div></div><div class="note">Kani waa foom codsi, ma aha dukumeenti rasmi ah · This is a request form, not an official document · هذا نموذج طلب وليس مستنداً رسمياً</div></div><style>#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px;background:#0b1f35;font-family:sans-serif;z-index:9}#bar label,#bar button{flex:1;text-align:center;padding:14px 4px;border-radius:10px;background:#fff;color:#0b1f35;border:2px solid #a9824c;font:700 17px sans-serif;cursor:pointer}#bar input[type=file]{display:none}body{margin:0 0 30mm}@media print{#bar{display:none}body{margin:0}}</style>
-<div id="bar" dir="rtl"><label>ارفع الختم<input type="file" accept="image/*" id="stamp"></label><label>ارفع التوقيع<input type="file" accept="image/*" id="sign"></label><button id="num">رقم الطلب</button><button id="pdf">حفظ PDF</button><button id="wa">واتساب العميل</button><button id="ok">اعتماد الطلب</button></div>
+<div id="bar" dir="rtl"><label>ارفع الختم<input type="file" accept="image/*" id="stamp"></label><label>ارفع التوقيع<input type="file" accept="image/*" id="sign"></label><button id="num">رقم الطلب</button><button id="pdf">حفظ PDF</button><button id="wa">واتساب العميل</button><button id="ok">حالة الطلب</button></div>
 <script>/*!
  * html2canvas 1.4.1 <https://html2canvas.hertzen.com>
  * Copyright (c) 2022 Niklas von Hertzen <https://hertzen.com>
@@ -438,8 +438,17 @@ const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('ima
 const name=(d.no||'ASL')+'.pdf',file=new File([pdf.output('blob')],name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(x){if(x.name!=='AbortError')pdf.save(name)}}else pdf.save(name)}
 catch(x){alert('ما قدرنا نحفظ الملف، جرّب مرة ثانية')}btn.disabled=false};
-document.getElementById('ok').onclick=async()=>{let k='';try{k=localStorage.getItem('key')||''}catch(e){}k=k||prompt('كلمة سر الإدارة');if(!k)return;
-try{const r=await fetch('/api/status',{method:'POST',headers:{'x-admin-key':k},body:JSON.stringify({no:d.no})});
-if(r.ok){try{localStorage.setItem('key',k)}catch(e){}alert('تم اعتماد الطلب '+d.no)}else{try{localStorage.removeItem('key')}catch(e){}alert(r.status===403?'كلمة السر غلط':'ما لقينا الطلب')}}catch(e){alert('ما قدرنا نتصل')}};
-document.getElementById('wa').onclick=()=>{const n=String(d.phone||'').replace(/\D/g,'');if(n)location.href='https://wa.me/'+n+'?text='+encodeURIComponent('ALT SOM LTD - '+d.no);};
+const ST=[['review','قيد المتابعة','Codsigaaga waa la eegayaa'],['submitted','قُدّم للجهة','Codsigaaga waxaa loo gudbiyay hay’adda'],['ready','جاهز للاستلام','Codsigaaga waa diyaar'],['done','تم التسليم / مكتمل','Codsigaaga waa dhammaaday'],['rejected','مرفوض','Codsigaaga waa la diiday']];
+const RS=[['docs','مستندات ناقصة'],['mismatch','البيانات لا تطابق سجلات الجهة'],['refused','الجهة لم توافق'],['contact','سبب آخر (نبلغه واتساب)']];
+let last=null;
+function menu(title,items,done){const w=document.createElement('div');w.dir='rtl';w.style.cssText='position:fixed;inset:0;background:#000a;z-index:20;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:30px;font-family:sans-serif';
+const h=document.createElement('b');h.textContent=title;h.style.cssText='color:#fff;font-size:24px;text-align:center';w.append(h);
+[...items,['','إلغاء']].forEach(([v,l])=>{const x=document.createElement('button');x.textContent=l;x.style.cssText='padding:18px;border-radius:12px;border:2px solid #a9824c;background:#fff;color:#0b1f35;font:700 20px sans-serif';x.onclick=()=>{w.remove();if(v)done(v,l)};w.append(x)});document.body.append(w)}
+async function send(state,label,reason){let k='';try{k=localStorage.getItem('key')||''}catch(e){}k=k||prompt('كلمة سر الإدارة');if(!k)return;
+try{const r=await fetch('/api/status',{method:'POST',headers:{'x-admin-key':k},body:JSON.stringify({no:d.no,state,reason})});
+if(r.ok){try{localStorage.setItem('key',k)}catch(e){}last={no:d.no,state};alert('تم تحديث '+d.no+': '+label+'\nاضغط «واتساب العميل» لإبلاغه')}
+else if(r.status===403){try{localStorage.removeItem('key')}catch(e){}alert('كلمة السر غلط')}else alert(r.status===404?'ما لقينا الطلب':'ما تم التحديث')}catch(e){alert('ما قدرنا نتصل')}}
+document.getElementById('ok').onclick=()=>menu('حالة الطلب '+d.no,ST.map(x=>[x[0],x[1]]),(v,l)=>v==='rejected'?menu('سبب الرفض',RS,(rv,rl)=>send(v,l+' - '+rl,rv)):send(v,l));
+document.getElementById('wa').onclick=()=>{const n=String(d.phone||'').replace(/\D/g,'');if(!n)return;const x=last&&last.no===d.no&&ST.find(y=>y[0]===last.state);
+location.href='https://wa.me/'+n+'?text='+encodeURIComponent('ALT SOM LTD - '+d.no+(x?'\n'+x[2]+'\nhttps://www.altsom.online':''))};
 </script></body></html>
