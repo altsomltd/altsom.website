@@ -30,7 +30,7 @@ button.save{background:#0b1f35;color:#fff;border-color:#0b1f35}
 a.b.wa{background:linear-gradient(135deg,#f0d796,#b98f45);border:0}
 #login{background:#fff;padding:18px;border-radius:20px;box-shadow:0 6px 20px #0b1f3512}#login button{background:#0b1f35;color:#fff}
 #msg{margin:14px 0;font-size:13.5px;text-align:center;color:#6b7280}
-.info{margin:10px 0 4px;border-top:1px solid #eee8da}.info div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee8da;font-size:14.5px}.info dt{color:#8a6a35;flex:none}.info dd{margin:0;font-weight:700;text-align:left;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.info{margin:4px 0 6px;font-size:13.5px;color:#6b7280;line-height:1.75;overflow-wrap:anywhere}.info div{unicode-bidi:plaintext;text-align:right}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,10 +69,11 @@ const SV=['كشف حساب بنكي','شهادة إتمام الثانوية ا�
 const DC=['الهوية','جواز السفر','أخرى'];
 const data=o=>{try{return JSON.parse(decodeURIComponent(String(o.link||'').split('#')[1]))||{}}catch(e){return{}}};
 function info(o){
-  const d=data(o),dl=el('dl','info');
-  const rows=[['الاسم الكامل',d.name],['اسم الأم',d.mother],['تاريخ الميلاد',d.dob],['مكان الميلاد',d.pob],['العنوان',d.address],['البريد الإلكتروني',d.email],['رقم الواتساب',d.phone],['الخدمة',SV[d.svc]],['الرسوم',d.fee?'$ '+d.fee:''],['المستندات المرفقة',(d.docs||[]).map((x,i)=>x?DC[i]:'').filter(Boolean).join('، ')],...(Array.isArray(d.extra)?d.extra:[]),['تاريخ الطلب',d.date]];
-  for(const[k,v]of rows){if(v===undefined||v===null||v==='')continue;const r=el('div');r.append(el('dt','',String(k)),el('dd','',String(v)));dl.append(r)}
-  return dl;
+  const d=data(o),box=el('div','info');
+  if(!d.name)return box;
+  const rows=[['الاسم',d.name],['الخدمة',SV[d.svc]],['التاريخ',d.date],['اسم الأم',d.mother],['تاريخ الميلاد',d.dob],['مكان الميلاد',d.pob],['العنوان',d.address],['البريد الإلكتروني',d.email],['رقم الواتساب',d.phone],['الرسوم',d.fee?'$ '+d.fee:''],['المستندات المرفقة',(d.docs||[]).map((x,i)=>x?DC[i]:'').filter(Boolean).join('، ')],...(Array.isArray(d.extra)?d.extra:[])];
+  for(const[k,v]of rows){if(v===undefined||v===null||v==='')continue;const r=el('div','',k+': '),x=el('bdi','',String(v));r.append(x);box.append(r)}
+  return box;
 }
 function draw(){
   const q=$('q').value.trim().toLowerCase(),list=$('list');list.textContent='';
@@ -84,7 +85,7 @@ function draw(){
     const c=el('div','card'),top=el('div','top');c.dataset.s=o.state||'';
     top.append(el('span','',o.no+(o.name?' · '+o.name:'')),el('span','tag',ST[o.state]||'بدون حالة'));
     c.append(top,el('div','sub',[o.service,o.phone,o.at&&new Date(o.at).toLocaleDateString('en-GB')].filter(Boolean).join(' · ')||'طلب قديم: تفاصيله في الإيميل أو Netlify'));
-    c.append(info(o));
+    const more=info(o);if(more.children.length)c.querySelector('.sub').hidden=true;c.append(more);
     if(o.state){
       const s=select(ST,o.state),why=select(RS,o.reason||'docs'),save=el('button','save','حفظ الحالة');
       why.hidden=s.value!=='rejected';s.onchange=()=>why.hidden=s.value!=='rejected';
