@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ALT SOM - قائمة الطلبات</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#f4f2ec;color:#0b1f35;padding:14px;max-width:640px;margin:auto}
+h1{font-size:20px;margin-bottom:12px}
+input,select,button,a.b{font:inherit;font-size:16px;padding:11px;border-radius:10px;border:1.5px solid #a9824c;background:#fff;color:#0b1f35}
+input,select{width:100%}
+button,a.b{font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.card{background:#fff;border:1px solid #ddd6c6;border-radius:14px;padding:12px;margin-top:10px}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.tag{background:#0b1f35;color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.sub{font-size:14px;color:#555;margin:4px 0 8px}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+#msg{margin:10px 0;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>ALT SOM · قائمة الطلبات</h1>
+<form id="login"><input id="key" type="password" placeholder="كلمة سر الإدارة" autocomplete="current-password"><div class="row"><button>دخول</button></div></form>
+<div id="app" hidden>
+<input id="q" type="search" placeholder="ابحث بالرقم أو الاسم أو الجوال">
+<div class="row"><button id="reload" type="button">تحديث</button><button id="out" type="button">خروج</button></div>
+<div id="list"></div>
+</div>
+<p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i);
+const ST={review:'قيد المتابعة',submitted:'قُدّم للجهة',ready:'جاهز للاستلام',done:'مكتمل',rejected:'مرفوض'};
+const RS={docs:'مستندات ناقصة',mismatch:'البيانات لا تطابق سجلات الجهة',refused:'الجهة لم توافق',contact:'سبب آخر'};
+let rows=[],key='';
+try{key=localStorage.getItem('key')||''}catch(e){}
+const say=t=>$('msg').textContent=t;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const select=(map,value)=>{const s=el('select');for(const[k,v]of Object.entries(map)){const o=el('option','',v);o.value=k;s.append(o)}s.value=value;return s};
+function logout(){try{localStorage.removeItem('key')}catch(e){}key='';rows=[];$('list').textContent='';$('app').hidden=true;$('login').hidden=false}
+async function load(){
+  say('جاري التحميل…');
+  try{
+    const r=await fetch('/api/list',{headers:{'x-admin-key':key}});
+    if(r.status===403){logout();return say('كلمة السر غلط')}
+    if(!r.ok)throw 0;
+    rows=(await r.json()).rows;
+    try{localStorage.setItem('key',key)}catch(e){}
+    $('login').hidden=true;$('app').hidden=false;draw();
+  }catch(e){say('ما قدرنا نحمّل الطلبات، جرّب مرة ثانية')}
+}
+function draw(){
+  const q=$('q').value.trim().toLowerCase(),list=$('list');list.textContent='';
+  const found=rows.filter(o=>[o.no,o.name,o.phone].join(' ').toLowerCase().includes(q));
+  say(found.length?'عدد الطلبات: '+found.length:'ما فيه طلبات');
+  for(const o of found){
+    const c=el('div','card'),top=el('div','top');
+    top.append(el('span','',o.no+(o.name?' · '+o.name:'')),el('span','tag',ST[o.state]||'بدون حالة'));
+    c.append(top,el('div','sub',[o.service,o.phone,o.at&&new Date(o.at).toLocaleDateString('en-GB')].filter(Boolean).join(' · ')||'طلب قديم: تفاصيله في الإيميل أو Netlify'));
+    if(o.state){
+      const s=select(ST,o.state),why=select(RS,o.reason||'docs'),save=el('button','','حفظ الحالة');
+      why.hidden=s.value!=='rejected';s.onchange=()=>why.hidden=s.value!=='rejected';
+      save.onclick=async()=>{
+        if(!confirm('تغيير حالة '+o.no+' إلى: '+ST[s.value]+'؟'))return;
+        save.disabled=true;
+        try{
+          const r=await fetch('/api/status',{method:'POST',headers:{'x-admin-key':key},body:JSON.stringify({no:o.no,state:s.value,reason:why.value})});
+          if(!r.ok)throw 0;
+          o.state=s.value;o.reason=why.value;draw();say('تم تحديث '+o.no);
+        }catch(e){save.disabled=false;say('ما تم التحديث')}
+      };
+      const a=el('div','row');a.append(s,why);const b=el('div','row');b.append(save);c.append(a,b);
+    }
+    const links=el('div','row'),hash=String(o.link||'').split('#')[1],phone=String(o.phone||'').replace(/\D/g,'');
+    if(hash){const f=el('a','b','فتح النموذج');f.href='admin.html#'+hash;f.target='_blank';links.append(f)}
+    if(phone){const w=el('a','b','واتساب');w.href='https://wa.me/'+phone+'?text='+encodeURIComponent('ALT SOM LTD - '+o.no);w.target='_blank';w.rel='noopener';links.append(w)}
+    if(links.children.length)c.append(links);
+    list.append(c);
+  }
+}
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value;$('key').value='';if(key)load()};
+$('q').oninput=draw;$('reload').onclick=load;$('out').onclick=()=>{logout();say('')};
+if(key)load();
+</script>
+</body>
+</html>
